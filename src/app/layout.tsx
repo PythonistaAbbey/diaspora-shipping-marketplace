@@ -19,20 +19,24 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <header className="border-b border-stone-200 bg-white">
           <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
             <Link href="/" className="text-lg font-bold text-brand-700">📦 {BRAND}</Link>
-            <Link href="/stores" className="text-sm hover:text-brand-700">Stores</Link>
-            {customer && (
-              <>
-                <Link href="/orders" className="text-sm hover:text-brand-700">Orders</Link>
-                <Link href="/wallet" className="text-sm hover:text-brand-700">Wallet</Link>
-              </>
-            )}
+            {/* On phones the links drop to their own full-width row under the logo and cart. */}
+            <div className="order-last flex w-full gap-5 overflow-x-auto text-sm md:order-none md:w-auto">
+              <Link href="/stores" className="hover:text-brand-700">Stores</Link>
+              <Link href="/rates" className="hover:text-brand-700">Rates</Link>
+              {customer && (
+                <>
+                  <Link href="/orders" className="hover:text-brand-700">Orders</Link>
+                  <Link href="/wallet" className="hover:text-brand-700">Wallet</Link>
+                </>
+              )}
+            </div>
             <div className="ml-auto flex items-center gap-4 text-sm">
               <Link href="/cart" className="hover:text-brand-700">
                 Cart{cartCount > 0 && <span className="ml-1 rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-white">{cartCount}</span>}
               </Link>
               {customer ? (
                 <>
-                  <span className="text-stone-500">
+                  <span className="hidden text-stone-500 sm:inline">
                     {DESTINATION_COUNTRIES[customer.country].flag} {customer.name}
                   </span>
                   <form action={signOut}><button className="text-stone-500 hover:text-stone-800">Sign out</button></form>

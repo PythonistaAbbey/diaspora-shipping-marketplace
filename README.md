@@ -15,6 +15,7 @@ This is the first working prototype, based on the CEO's brief.
 | Pay per order ("cash") or with a prepaid wallet | `/checkout`, `/wallet` (top-ups, balance, low-balance warning) |
 | Automatic discount once monthly volume passes a threshold | `quoteCart()` picks the tier from this month's spend. Tiers can be edited at `/admin` |
 | Restricted / non-contraband goods only | `Product.restrictedIn` blocks items per destination country |
+| Public rate card and quote calculator | `/rates` |
 | Procurement at origin and shipment tracking | Order stages, from "Purchased from store" to "Delivered", advanced by staff at `/admin` |
 
 ## Run it
@@ -22,7 +23,10 @@ This is the first working prototype, based on the CEO's brief.
 ```bash
 npm install
 npm run dev        # http://localhost:3000
+npm test           # pricing and discount rules (vitest)
 ```
+
+The requirements brief behind this build is in [`docs/requirements-brief.md`](docs/requirements-brief.md).
 
 Data is kept in `data/db.json`. It is created from the seed data (`src/lib/seed.ts`) the first time the app runs. Delete that file to reset.
 

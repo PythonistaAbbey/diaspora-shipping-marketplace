@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { BRAND, DESTINATION_COUNTRIES, ORIGIN_COUNTRIES } from "@/lib/config";
 import { readDb } from "@/lib/db";
+import { currentCustomer } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
-export default function Home() {
+export default async function Home() {
   const { settings } = readDb();
+  const customer = await currentCustomer();
   const topTier = settings.discountTiers.at(-1);
   return (
     <div className="space-y-12">
@@ -20,7 +22,7 @@ export default function Home() {
         </p>
         <div className="mt-8 flex gap-3">
           <Link href="/stores" className="btn bg-accent text-stone-900 hover:bg-amber-400">Browse stores</Link>
-          <Link href="/signin" className="btn-secondary">Create account</Link>
+          {!customer && <Link href="/signin" className="btn-secondary">Create account</Link>}
         </div>
       </section>
 

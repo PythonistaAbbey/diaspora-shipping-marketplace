@@ -1,5 +1,5 @@
 import { DESTINATION_COUNTRIES, USD_RATES, convert, round2 } from "./config";
-import type { CartLine, Database, DestinationCountry, DiscountTier, Order, Product, Settings, Store } from "./types";
+import type { CartLine, Database, DestinationCountry, DiscountTier, Order, OriginCountry, Product, Settings, Store } from "./types";
 
 export interface PricedItem {
   product: Product;
@@ -11,12 +11,17 @@ export interface PricedItem {
   restricted: boolean;
 }
 
+/** All-in shipping (handling, duties, insurance included) for a weight on a route, in USD. */
+export function shippingQuoteUsd(settings: Settings, origin: OriginCountry, dest: DestinationCountry, weightKg: number): number {
+  if (!(weightKg > 0)) return 0;
+  return round2(Math.max(settings.minShippingPerItemUsd, settings.shippingRatePerKgUsd[origin][dest] * weightKg));
+}
+
 /** Price one unit of a product, delivered to the destination, in the destination currency. */
 export function priceItem(product: Product, store: Store, dest: DestinationCountry, settings: Settings): PricedItem {
   const cur = DESTINATION_COUNTRIES[dest].currency;
   const goods = convert(product.price, store.currency, cur);
-  const rate = settings.shippingRatePerKgUsd[store.country][dest];
-  const shippingUsd = Math.max(settings.minShippingPerItemUsd, rate * product.weightKg);
+  const shippingUsd = shippingQuoteUsd(settings, store.country, dest, product.weightKg);
   const shipping = shippingUsd * USD_RATES[cur];
   return {
     product,
