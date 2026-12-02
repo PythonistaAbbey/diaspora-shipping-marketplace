@@ -41,11 +41,24 @@ The app uses **Postgres** through [Drizzle ORM](https://orm.drizzle.team). The s
 - Customers sign up with an email and a password, which is hashed with scrypt. Sessions are random tokens stored hashed in the database, in an httpOnly cookie that lasts 30 days.
 - **Staff:** accounts whose email is listed in `STAFF_EMAILS` (see `.env.example`) get the staff role when they sign up, and only they can open `/admin`.
 
+### Payments (Stripe)
+
+Pay-per-order checkout and wallet top-ups go through **Stripe Checkout**, Stripe's hosted card page.
+
+1. Put your keys in `.env.local` (see `.env.example`): `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and `APP_URL`.
+2. In the Stripe dashboard, add a webhook endpoint at `https://<your-site>/api/stripe/webhook` with the events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed` and `checkout.session.expired`.
+3. For local testing, run `stripe listen --forward-to localhost:3000/api/stripe/webhook` and use the `whsec_...` secret it prints.
+
+How it works:
+- A card order is saved as *awaiting payment*, and the customer's cart is kept. Once Stripe confirms the payment, the order becomes paid, the cart is cleared and tracking starts. If the customer abandons the Stripe page, the order is cancelled when the session expires.
+- A top-up credits the wallet with the amount Stripe actually charged, and only once, even if the webhook is delivered several times.
+- Only paid orders count towards the monthly discount and show up on the operations page.
+- Without `STRIPE_SECRET_KEY`, the app runs with simulated payments, so local development needs no Stripe account.
+
 ## Placeholders to replace before launch
 
 - **Discount tiers.** The defaults are 5% from US$500, 10% from US$1,500 and 15% from US$3,000 a month. The CEO will set the real model; change it at `/admin`.
 - **Shipping rates** (`settings.shippingRatePerKgUsd`) and **exchange rates** (`USD_RATES` in `src/lib/config.ts`) are demo numbers.
-- **Payments are simulated.** Add a payment provider (for example Stripe, or Paystack/Flutterwave) in `topUpWallet` and `checkout` in `src/app/actions.ts`.
 - **Account extras:** password reset by email, email verification, and rate-limiting on log-in attempts.
 - **Store onboarding.** Stores are seeded for now. A store portal where stores manage their own listings is the next step.
 

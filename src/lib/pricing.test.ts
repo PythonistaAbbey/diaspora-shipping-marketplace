@@ -60,7 +60,7 @@ describe("discount tiers", () => {
 
 const order = (customerId: string, createdAt: string, total: number): Order => ({
   id: createdAt, customerId, lines: [], currency: "USD", subtotal: total, discountPercent: 0, discountAmount: 0,
-  total, payment: "cash", destination: "US", address: "x", stageIndex: 0, history: [], createdAt,
+  total, payment: "cash", paymentStatus: "paid", destination: "US", address: "x", stageIndex: 0, history: [], createdAt,
 });
 
 describe("monthlySpendUsd", () => {

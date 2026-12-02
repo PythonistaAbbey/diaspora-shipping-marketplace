@@ -71,6 +71,8 @@ export interface Order {
   discountAmount: number;
   total: number;
   payment: PaymentMethod;
+  paymentStatus: "paid" | "pending" | "cancelled";
+  stripeSessionId?: string | null;
   destination: DestinationCountry;
   address: string;
   stageIndex: number;

@@ -3,12 +3,13 @@ import { DESTINATION_COUNTRIES, formatMoney } from "@/lib/config";
 import { requireCustomer } from "@/lib/auth";
 import { getOrdersThisMonth, getSettings, getWalletTransactions } from "@/lib/data";
 import { monthlySpendUsd } from "@/lib/pricing";
+import { paymentsEnabled } from "@/lib/stripe";
 import { topUpWallet } from "@/app/actions";
 
 export const dynamic = "force-dynamic";
 
-export default async function WalletPage({ searchParams }: { searchParams: Promise<{ topped?: string; error?: string }> }) {
-  const { topped, error } = await searchParams;
+export default async function WalletPage({ searchParams }: { searchParams: Promise<{ topped?: string; error?: string; cancelled?: string }> }) {
+  const { topped, error, cancelled } = await searchParams;
   const customer = await requireCustomer("/wallet");
   const [settings, monthOrders, txs] = await Promise.all([getSettings(), getOrdersThisMonth(customer.id), getWalletTransactions(customer.id)]);
   const cur = DESTINATION_COUNTRIES[customer.country].currency;
@@ -24,12 +25,15 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
           <p className="text-3xl font-bold">{m(customer.walletBalance)}</p>
           {low && <p className="mt-2 text-sm text-amber-700">Your balance is running low. Top up to keep shipping from your wallet.</p>}
           {topped && <p className="mt-2 text-sm text-brand-700">Top-up added.</p>}
-          {error && <p className="mt-2 text-sm text-red-700">Enter an amount between 1 and 10,000.</p>}
+          {cancelled && <p className="mt-2 text-sm text-amber-700">Top-up cancelled. No money was taken.</p>}
+          {error && <p className="mt-2 text-sm text-red-700">{error === "stripe" ? "We couldn\u2019t reach the card payment service. Please try again." : "Enter an amount between 1 and 10,000."}</p>}
           <form action={topUpWallet} className="mt-4 flex gap-2">
             <input name="amount" type="number" min={1} max={10000} step="0.01" placeholder="Amount" required className="input" />
             <button className="btn whitespace-nowrap">Top up</button>
           </form>
-          <p className="mt-2 text-xs text-stone-500">Prototype: no card is charged.</p>
+          <p className="mt-2 text-xs text-stone-500">
+            {paymentsEnabled() ? "You\u2019ll pay by card on Stripe\u2019s secure page." : "Simulated: no card is charged (Stripe is not configured)."}
+          </p>
         </div>
         <DiscountProgress spendUsd={monthlySpendUsd(monthOrders, customer.id)} tiers={settings.discountTiers} currency={cur} />
       </div>

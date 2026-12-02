@@ -21,7 +21,9 @@ export default async function OrdersPage() {
           </span>
           <span className="text-right">
             <span className="block font-semibold">{formatMoney(o.total, o.currency)}</span>
-            <span className="text-xs text-brand-700">{ORDER_STAGES[o.stageIndex]}</span>
+            <span className={`text-xs ${o.paymentStatus === "paid" ? "text-brand-700" : "text-amber-700"}`}>
+              {o.paymentStatus === "paid" ? ORDER_STAGES[o.stageIndex] : o.paymentStatus === "pending" ? "Awaiting payment" : "Payment cancelled"}
+            </span>
           </span>
         </Link>
       ))}

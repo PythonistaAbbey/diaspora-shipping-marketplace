@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { endSession, hashPassword, isStaffEmail, requireCustomer, requireStaff, startSession, verifyPassword } from "@/lib/auth";
 import { DESTINATION_COUNTRIES, round2 } from "@/lib/config";
 import * as data from "@/lib/data";
+import { createOrderCheckout, createTopUpCheckout, paymentsEnabled } from "@/lib/stripe";
 import type { DestinationCountry, DiscountTier, PaymentMethod } from "@/lib/types";
 
 const safeNext = (v: FormDataEntryValue | null) => {
@@ -71,7 +72,18 @@ export async function topUpWallet(formData: FormData) {
   const c = await requireCustomer("/wallet");
   const amount = round2(Number(formData.get("amount")));
   if (!(amount > 0 && amount <= 10000)) redirect("/wallet?error=amount");
-  // Prototype: no real card charge yet. Plug in the payment provider here and credit only after it confirms.
+  if (paymentsEnabled()) {
+    // The wallet is credited only when Stripe confirms the payment (webhook or return page).
+    let url: string;
+    try {
+      url = await createTopUpCheckout({ customerId: c.id, email: c.email, amount, currency: DESTINATION_COUNTRIES[c.country].currency });
+    } catch (err) {
+      console.error("Stripe top-up failed", err);
+      redirect("/wallet?error=stripe");
+    }
+    redirect(url);
+  }
+  // Simulated mode (no STRIPE_SECRET_KEY): credit straight away.
   await data.topUpWallet(c.id, amount);
   revalidatePath("/wallet");
   redirect("/wallet?topped=1");
@@ -84,8 +96,20 @@ export async function checkout(formData: FormData) {
   if (!address) redirect("/checkout?error=address");
   if (payment !== "wallet" && payment !== "cash") redirect("/checkout?error=payment");
 
-  const result = await data.placeOrder(c, payment, address);
+  const viaStripe = payment === "cash" && paymentsEnabled();
+  const result = await data.placeOrder(c, payment, address, { awaitingCardPayment: viaStripe });
   if ("error" in result) redirect(`/checkout?error=${result.error}`);
+  if (viaStripe) {
+    let url: string;
+    try {
+      url = await createOrderCheckout({ orderId: result.orderId, customerId: c.id, email: c.email, total: result.total, currency: result.currency });
+    } catch (err) {
+      console.error("Stripe checkout failed", err);
+      await data.deleteUnstartedOrder(result.orderId);
+      redirect("/checkout?error=stripe");
+    }
+    redirect(url);
+  }
   revalidatePath("/", "layout");
   redirect(`/orders/${result.orderId}?placed=1`);
 }

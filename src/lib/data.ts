@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, gte, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, lt, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { round2 } from "./config";
 import { newId } from "./ids";
@@ -48,7 +48,13 @@ export async function getOrdersThisMonth(customerId: string): Promise<Order[]> {
   const rows = await db
     .select()
     .from(schema.orders)
-    .where(and(eq(schema.orders.customerId, customerId), gte(schema.orders.createdAt, monthStart())));
+    .where(
+      and(
+        eq(schema.orders.customerId, customerId),
+        eq(schema.orders.paymentStatus, "paid"),
+        gte(schema.orders.createdAt, monthStart()),
+      ),
+    );
   return rows.map(toOrder);
 }
 
@@ -144,22 +150,29 @@ export async function getWalletTransactions(customerId: string): Promise<WalletT
     .where(eq(schema.walletTransactions.customerId, customerId))
     .orderBy(desc(schema.walletTransactions.at))
     .limit(100);
-  return rows.map((r) => ({ ...r, orderId: r.orderId ?? undefined, at: r.at.toISOString() }));
+  return rows.map((r) => ({ id: r.id, customerId: r.customerId, type: r.type, amount: r.amount, orderId: r.orderId ?? undefined, at: r.at.toISOString() }));
 }
 
 // ---------- Orders ----------
 
-export type PlaceOrderResult = { orderId: string } | { error: "empty" | "restricted" | "funds" };
+export type PlaceOrderResult =
+  | { orderId: string; total: number; currency: Order["currency"] }
+  | { error: "empty" | "restricted" | "funds" };
 
 /**
  * Price the cart on the server and place the order in one transaction.
  * The wallet is debited with a guarded UPDATE, so two checkouts at once can't overspend it.
+ *
+ * With awaitingCardPayment, the order is created as "pending" and the cart is kept until
+ * Stripe confirms the payment (see markOrderPaid).
  */
 export async function placeOrder(
   customer: { id: string; country: DestinationCountry },
   payment: PaymentMethod,
   address: string,
+  opts: { awaitingCardPayment?: boolean } = {},
 ): Promise<PlaceOrderResult> {
+  const pending = payment === "cash" && !!opts.awaitingCardPayment;
   const db = await getDb();
   const ctx = await getPricingContext(customer.id);
   return db.transaction(async (tx) => {
@@ -209,12 +222,13 @@ export async function placeOrder(
       payment,
       destination: customer.country,
       address,
+      paymentStatus: pending ? "pending" : "paid",
       stageIndex: 0,
-      history: [{ stage: ORDER_STAGES[0], at: now.toISOString() }],
+      history: pending ? [] : [{ stage: ORDER_STAGES[0], at: now.toISOString() }],
       createdAt: now,
     });
-    await tx.delete(schema.cartLines).where(eq(schema.cartLines.customerId, customer.id));
-    return { orderId };
+    if (!pending) await tx.delete(schema.cartLines).where(eq(schema.cartLines.customerId, customer.id));
+    return { orderId, total: round2(q.total), currency: q.currency };
   });
 }
 
@@ -244,7 +258,7 @@ export async function getOpenOrders(): Promise<Order[]> {
   const rows = await db
     .select()
     .from(schema.orders)
-    .where(lt(schema.orders.stageIndex, ORDER_STAGES.length - 1))
+    .where(and(eq(schema.orders.paymentStatus, "paid"), lt(schema.orders.stageIndex, ORDER_STAGES.length - 1)))
     .orderBy(desc(schema.orders.createdAt));
   return rows.map(toOrder);
 }
@@ -266,4 +280,69 @@ export async function saveDiscountTiers(tiers: DiscountTier[]) {
   const db = await getDb();
   const current = await getSettings();
   await db.update(schema.settings).set({ value: { ...current, discountTiers: tiers } }).where(eq(schema.settings.id, 1));
+}
+
+// ---------- Stripe payments ----------
+
+export async function attachStripeSession(orderId: string, sessionId: string) {
+  const db = await getDb();
+  await db.update(schema.orders).set({ stripeSessionId: sessionId }).where(eq(schema.orders.id, orderId));
+}
+
+/**
+ * Mark a pending order as paid. Safe to call more than once (webhook and return page
+ * may both arrive): only the first call changes anything. Returns true if it did.
+ */
+export async function markOrderPaid(orderId: string, sessionId: string): Promise<boolean> {
+  const db = await getDb();
+  return db.transaction(async (tx) => {
+    const now = new Date().toISOString();
+    const [o] = await tx
+      .update(schema.orders)
+      .set({ paymentStatus: "paid", stripeSessionId: sessionId, history: [{ stage: ORDER_STAGES[0], at: now }] })
+      .where(and(eq(schema.orders.id, orderId), eq(schema.orders.paymentStatus, "pending")))
+      .returning();
+    if (!o) return false;
+    const productIds = o.lines.map((l) => l.productId);
+    if (productIds.length > 0) {
+      await tx
+        .delete(schema.cartLines)
+        .where(and(eq(schema.cartLines.customerId, o.customerId), inArray(schema.cartLines.productId, productIds)));
+    }
+    return true;
+  });
+}
+
+export async function cancelPendingOrder(orderId: string) {
+  const db = await getDb();
+  await db
+    .update(schema.orders)
+    .set({ paymentStatus: "cancelled" })
+    .where(and(eq(schema.orders.id, orderId), eq(schema.orders.paymentStatus, "pending")));
+}
+
+/** Credit a Stripe top-up once. The unique session id makes repeat calls a no-op. Returns true if credited. */
+export async function creditStripeTopUp(customerId: string, amount: number, sessionId: string): Promise<boolean> {
+  const db = await getDb();
+  return db.transaction(async (tx) => {
+    const inserted = await tx
+      .insert(schema.walletTransactions)
+      .values({ id: newId("wt"), customerId, type: "top-up", amount, stripeSessionId: sessionId })
+      .onConflictDoNothing({ target: schema.walletTransactions.stripeSessionId })
+      .returning({ id: schema.walletTransactions.id });
+    if (inserted.length === 0) return false;
+    await tx
+      .update(schema.customers)
+      .set({ walletBalance: sql`${schema.customers.walletBalance} + ${amount}` })
+      .where(eq(schema.customers.id, customerId));
+    return true;
+  });
+}
+
+/** Remove a pending order that never reached Stripe (session creation failed). */
+export async function deleteUnstartedOrder(orderId: string) {
+  const db = await getDb();
+  await db
+    .delete(schema.orders)
+    .where(and(eq(schema.orders.id, orderId), eq(schema.orders.paymentStatus, "pending"), isNull(schema.orders.stripeSessionId)));
 }

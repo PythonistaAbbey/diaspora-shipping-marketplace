@@ -69,6 +69,9 @@ export const orders = pgTable(
     payment: text("payment").$type<"wallet" | "cash">().notNull(),
     destination: text("destination").$type<DestinationCountry>().notNull(),
     address: text("address").notNull(),
+    /** "paid" once money is confirmed; "pending" while the customer is on Stripe; "cancelled" if the session expired. */
+    paymentStatus: text("payment_status").$type<"paid" | "pending" | "cancelled">().notNull().default("paid"),
+    stripeSessionId: text("stripe_session_id").unique(),
     stageIndex: integer("stage_index").notNull().default(0),
     history: jsonb("history").$type<{ stage: OrderStage; at: string }[]>().notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -84,6 +87,8 @@ export const walletTransactions = pgTable(
     type: text("type").$type<"top-up" | "payment">().notNull(),
     amount: money("amount").notNull(),
     orderId: text("order_id"),
+    /** Set for Stripe top-ups; unique so a payment can never be credited twice. */
+    stripeSessionId: text("stripe_session_id").unique(),
     at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("wallet_tx_customer_idx").on(t.customerId)],

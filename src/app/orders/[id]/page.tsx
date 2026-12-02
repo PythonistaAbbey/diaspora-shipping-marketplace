@@ -17,7 +17,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <div className="space-y-4 lg:col-span-2">
-        {placed && <p className="rounded bg-brand-50 px-3 py-2 text-sm text-brand-900">Order placed. We&apos;ll buy your items from the store and ship them to you.</p>}
+        {placed && order.paymentStatus === "paid" && <p className="rounded bg-brand-50 px-3 py-2 text-sm text-brand-900">Order placed. We&apos;ll buy your items from the store and ship them to you.</p>}
         <h1 className="text-2xl font-bold">Order {order.id}</h1>
         <div className="card">
           <ul className="divide-y divide-stone-100 text-sm">
@@ -32,13 +32,19 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
             <p className="flex justify-between"><span>Subtotal (delivered)</span><span>{m(order.subtotal)}</span></p>
             {order.discountPercent > 0 && <p className="flex justify-between text-brand-700"><span>Volume discount ({order.discountPercent}%)</span><span>− {m(order.discountAmount)}</span></p>}
             <p className="flex justify-between font-bold"><span>Total</span><span>{m(order.total)}</span></p>
-            <p className="text-xs text-stone-500">Paid by {order.payment === "wallet" ? "wallet" : "card (per order)"} · Shipping to {DESTINATION_COUNTRIES[order.destination].name}</p>
+            <p className="text-xs text-stone-500">{order.paymentStatus === "paid" ? "Paid" : "To be paid"} by {order.payment === "wallet" ? "wallet" : "card"} · Shipping to {DESTINATION_COUNTRIES[order.destination].name}</p>
           </div>
         </div>
       </div>
       <aside className="card h-fit">
         <h2 className="mb-3 font-semibold">Tracking</h2>
-        <Timeline order={order} />
+        {order.paymentStatus === "paid" ? (
+          <Timeline order={order} />
+        ) : (
+          <p className="text-sm text-amber-700">
+            {order.paymentStatus === "pending" ? "Awaiting payment. Tracking starts once your payment is confirmed." : "Payment was cancelled, so this order won't be shipped."}
+          </p>
+        )}
       </aside>
     </div>
   );
