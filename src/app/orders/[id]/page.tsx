@@ -1,17 +1,16 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Timeline } from "@/components/Timeline";
 import { DESTINATION_COUNTRIES, formatMoney } from "@/lib/config";
-import { readDb } from "@/lib/db";
-import { currentCustomer } from "@/lib/session";
+import { requireCustomer } from "@/lib/auth";
+import { getCustomerOrder } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 
 export default async function OrderPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ placed?: string }> }) {
   const { id } = await params;
   const { placed } = await searchParams;
-  const customer = await currentCustomer();
-  if (!customer) redirect("/signin");
-  const order = readDb().orders.find((o) => o.id === id && o.customerId === customer.id);
+  const customer = await requireCustomer(`/orders/${id}`);
+  const order = await getCustomerOrder(customer.id, id);
   if (!order) notFound();
   const m = (n: number) => formatMoney(n, order.currency);
 

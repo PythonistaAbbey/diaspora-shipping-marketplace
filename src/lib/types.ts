@@ -101,12 +101,10 @@ export interface Settings {
   minShippingPerItemUsd: number;
 }
 
+/** Seed data shape. The live data is in Postgres (see src/db/schema.ts). */
 export interface Database {
   stores: Store[];
   products: Product[];
-  customers: Customer[];
-  carts: Record<string, CartLine[]>;
   orders: Order[];
-  walletTransactions: WalletTransaction[];
   settings: Settings;
 }

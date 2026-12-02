@@ -1,18 +1,18 @@
 import Link from "next/link";
 import { ORIGIN_COUNTRIES } from "@/lib/config";
-import { readDb } from "@/lib/db";
+import { getProducts, getStores } from "@/lib/data";
 import type { OriginCountry } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 export default async function StoresPage({ searchParams }: { searchParams: Promise<{ country?: string; q?: string }> }) {
   const { country, q } = await searchParams;
-  const db = readDb();
+  const [allStores, products] = await Promise.all([getStores(), getProducts()]);
   const query = q?.trim().toLowerCase() ?? "";
-  const stores = db.stores.filter((s) => {
+  const stores = allStores.filter((s) => {
     if (country && s.country !== country) return false;
     if (!query) return true;
-    const productHit = db.products.some((p) => p.storeId === s.id && p.name.toLowerCase().includes(query));
+    const productHit = products.some((p) => p.storeId === s.id && p.name.toLowerCase().includes(query));
     return s.name.toLowerCase().includes(query) || s.description.toLowerCase().includes(query) || productHit;
   });
 
@@ -32,7 +32,7 @@ export default async function StoresPage({ searchParams }: { searchParams: Promi
       {stores.length === 0 && <p className="text-stone-500">No stores match your search.</p>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {stores.map((s) => {
-          const count = db.products.filter((p) => p.storeId === s.id).length;
+          const count = products.filter((p) => p.storeId === s.id).length;
           return (
             <Link key={s.id} href={`/stores/${s.id}`} className="card transition hover:border-brand-600">
               <p className="text-sm text-stone-500">{ORIGIN_COUNTRIES[s.country].flag} {s.city}, {ORIGIN_COUNTRIES[s.country].name}</p>

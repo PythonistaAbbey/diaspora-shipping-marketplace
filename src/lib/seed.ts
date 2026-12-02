@@ -30,10 +30,7 @@ export function seedDatabase(): Database {
       { id: "p-kenya-coffee", storeId: "st-nairobi-greens", name: "AA coffee beans (500 g)", category: "Tea & coffee", price: 1400, weightKg: 0.55, restrictedIn: [], inStock: true },
       { id: "p-ugali", storeId: "st-nairobi-greens", name: "Maize flour for ugali (2 kg)", category: "Grains & flours", price: 420, weightKg: 2.05, restrictedIn: [], inStock: true },
     ],
-    customers: [],
-    carts: {},
     orders: [],
-    walletTransactions: [],
     settings: {
       // Placeholder tiers: the CEO will confirm the real model. Editable at /admin.
       discountTiers: [

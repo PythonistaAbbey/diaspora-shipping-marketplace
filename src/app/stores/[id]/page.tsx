@@ -1,22 +1,22 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DESTINATION_COUNTRIES, ORIGIN_COUNTRIES, formatMoney } from "@/lib/config";
-import { readDb } from "@/lib/db";
+import { currentCustomer } from "@/lib/auth";
+import { getProducts, getSettings, getStores } from "@/lib/data";
 import { priceItem } from "@/lib/pricing";
-import { currentCustomer } from "@/lib/session";
 import { addToCart } from "@/app/actions";
 
 export const dynamic = "force-dynamic";
 
 export default async function StorePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const db = readDb();
-  const store = db.stores.find((s) => s.id === id);
+  const [stores, settings] = await Promise.all([getStores(), getSettings()]);
+  const store = stores.find((s) => s.id === id);
   if (!store) notFound();
   const customer = await currentCustomer();
   const dest = customer?.country ?? "US";
   const destCur = DESTINATION_COUNTRIES[dest].currency;
-  const products = db.products.filter((p) => p.storeId === store.id);
+  const products = await getProducts(store.id);
 
   return (
     <div className="space-y-6">
@@ -31,7 +31,7 @@ export default async function StorePage({ params }: { params: Promise<{ id: stri
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {products.map((p) => {
-          const priced = priceItem(p, store, dest, db.settings);
+          const priced = priceItem(p, store, dest, settings);
           const blocked = priced.restricted || !p.inStock;
           return (
             <div key={p.id} className="card flex flex-col">

@@ -1,16 +1,17 @@
 import { formatMoney } from "@/lib/config";
-import { readDb } from "@/lib/db";
+import { requireStaff } from "@/lib/auth";
+import { getOpenOrders, getSettings } from "@/lib/data";
 import { ORDER_STAGES } from "@/lib/types";
 import { advanceOrder, saveDiscountTiers } from "@/app/actions";
 
 export const dynamic = "force-dynamic";
 
-/** Operations page. Prototype only: put staff authentication in front of this before launch. */
+/** Operations page, staff only. Staff are the accounts whose email is in STAFF_EMAILS. */
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const { saved } = await searchParams;
-  const db = readDb();
-  const tiers = [...db.settings.discountTiers, { minMonthlySpendUsd: 0, percent: 0 }];
-  const open = db.orders.filter((o) => o.stageIndex < ORDER_STAGES.length - 1).reverse();
+  await requireStaff();
+  const [settings, open] = await Promise.all([getSettings(), getOpenOrders()]);
+  const tiers = [...settings.discountTiers, { minMonthlySpendUsd: 0, percent: 0 }];
 
   return (
     <div className="space-y-8">

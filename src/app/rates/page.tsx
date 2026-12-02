@@ -1,13 +1,13 @@
 import { RateCalculator } from "@/components/RateCalculator";
 import { DESTINATION_COUNTRIES, ORIGIN_COUNTRIES, formatMoney } from "@/lib/config";
-import { readDb } from "@/lib/db";
-import { currentCustomer } from "@/lib/session";
+import { currentCustomer } from "@/lib/auth";
+import { getSettings } from "@/lib/data";
 import type { DestinationCountry, OriginCountry } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 export default async function RatesPage() {
-  const { settings } = readDb();
+  const settings = await getSettings();
   const customer = await currentCustomer();
   const dests = Object.keys(DESTINATION_COUNTRIES) as DestinationCountry[];
   return (

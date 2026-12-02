@@ -1,18 +1,16 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { DESTINATION_COUNTRIES, formatMoney } from "@/lib/config";
-import { readDb } from "@/lib/db";
+import { requireCustomer } from "@/lib/auth";
+import { getCart, getPricingContext } from "@/lib/data";
 import { quoteCart } from "@/lib/pricing";
-import { currentCustomer } from "@/lib/session";
 import { setCartQty } from "@/app/actions";
 
 export const dynamic = "force-dynamic";
 
 export default async function CartPage() {
-  const customer = await currentCustomer();
-  if (!customer) redirect("/signin?next=/cart");
-  const db = readDb();
-  const q = quoteCart(db, customer.id, db.carts[customer.id] ?? [], customer.country);
+  const customer = await requireCustomer("/cart");
+  const [ctx, cart] = await Promise.all([getPricingContext(customer.id), getCart(customer.id)]);
+  const q = quoteCart(ctx, customer.id, cart, customer.country);
   const m = (n: number) => formatMoney(n, q.currency);
 
   if (q.items.length === 0) {

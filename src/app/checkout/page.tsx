@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { DESTINATION_COUNTRIES, formatMoney } from "@/lib/config";
-import { readDb } from "@/lib/db";
+import { requireCustomer } from "@/lib/auth";
+import { getCart, getPricingContext } from "@/lib/data";
 import { quoteCart } from "@/lib/pricing";
-import { currentCustomer } from "@/lib/session";
 import { checkout } from "@/app/actions";
 
 export const dynamic = "force-dynamic";
@@ -18,10 +18,9 @@ const ERRORS: Record<string, string> = {
 
 export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
-  const customer = await currentCustomer();
-  if (!customer) redirect("/signin?next=/checkout");
-  const db = readDb();
-  const q = quoteCart(db, customer.id, db.carts[customer.id] ?? [], customer.country);
+  const customer = await requireCustomer("/checkout");
+  const [ctx, cart] = await Promise.all([getPricingContext(customer.id), getCart(customer.id)]);
+  const q = quoteCart(ctx, customer.id, cart, customer.country);
   if (q.items.length === 0 && !error) redirect("/cart");
   const m = (n: number) => formatMoney(n, q.currency);
   const walletOk = customer.walletBalance >= q.total;

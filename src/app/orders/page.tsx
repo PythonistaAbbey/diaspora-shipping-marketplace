@@ -1,16 +1,14 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { formatMoney } from "@/lib/config";
-import { readDb } from "@/lib/db";
-import { currentCustomer } from "@/lib/session";
+import { requireCustomer } from "@/lib/auth";
+import { getCustomerOrders } from "@/lib/data";
 import { ORDER_STAGES } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 export default async function OrdersPage() {
-  const customer = await currentCustomer();
-  if (!customer) redirect("/signin?next=/orders");
-  const orders = readDb().orders.filter((o) => o.customerId === customer.id).reverse();
+  const customer = await requireCustomer("/orders");
+  const orders = await getCustomerOrders(customer.id);
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Orders</h1>

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
 import { BRAND, DESTINATION_COUNTRIES } from "@/lib/config";
-import { currentCustomer } from "@/lib/session";
-import { getCartCount, signOut } from "./actions";
+import { currentCustomer } from "@/lib/auth";
+import { getCartCount } from "@/lib/data";
+import { signOut } from "./actions";
 
 export const metadata: Metadata = {
   title: `${BRAND} | Shop African stores, delivered to your door`,
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const customer = await currentCustomer();
-  const cartCount = await getCartCount();
+  const cartCount = customer ? await getCartCount(customer.id) : 0;
   return (
     <html lang="en">
       <body className="min-h-screen antialiased">
@@ -27,6 +28,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                 <>
                   <Link href="/orders" className="hover:text-brand-700">Orders</Link>
                   <Link href="/wallet" className="hover:text-brand-700">Wallet</Link>
+                  {customer.role === "staff" && <Link href="/admin" className="hover:text-brand-700">Operations</Link>}
                 </>
               )}
             </div>
@@ -50,7 +52,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
         <footer className="mx-auto max-w-6xl px-4 pb-10 text-xs text-stone-500">
           Prices include shipping, handling and duties to your country. Store prices are set by each store.
-          {" · "}<Link href="/admin" className="underline">Operations</Link>
         </footer>
       </body>
     </html>

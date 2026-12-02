@@ -54,6 +54,9 @@ export function nextTier(spendUsd: number, tiers: DiscountTier[]): DiscountTier 
   return sorted.find((t) => spendUsd < t.minMonthlySpendUsd) ?? null;
 }
 
+/** What pricing needs: the catalogue, settings and the customer's orders (at least this month's). */
+export type PricingContext = Pick<Database, "stores" | "products" | "orders" | "settings">;
+
 export interface CartQuote {
   items: (PricedItem & { qty: number; lineTotal: number })[];
   currency: (typeof DESTINATION_COUNTRIES)[DestinationCountry]["currency"];
@@ -71,7 +74,7 @@ export interface CartQuote {
  * Quote a cart. The discount tier is chosen automatically from the customer's
  * spend this month including this order, so nobody has to ask for a discount.
  */
-export function quoteCart(db: Database, customerId: string, lines: CartLine[], dest: DestinationCountry): CartQuote {
+export function quoteCart(db: PricingContext, customerId: string, lines: CartLine[], dest: DestinationCountry): CartQuote {
   const currency = DESTINATION_COUNTRIES[dest].currency;
   const items = lines.flatMap((line) => {
     const product = db.products.find((p) => p.id === line.productId);

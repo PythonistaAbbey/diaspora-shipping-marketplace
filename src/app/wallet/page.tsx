@@ -1,22 +1,19 @@
-import { redirect } from "next/navigation";
 import { DiscountProgress } from "@/components/DiscountProgress";
 import { DESTINATION_COUNTRIES, formatMoney } from "@/lib/config";
-import { readDb } from "@/lib/db";
+import { requireCustomer } from "@/lib/auth";
+import { getOrdersThisMonth, getSettings, getWalletTransactions } from "@/lib/data";
 import { monthlySpendUsd } from "@/lib/pricing";
-import { currentCustomer } from "@/lib/session";
 import { topUpWallet } from "@/app/actions";
 
 export const dynamic = "force-dynamic";
 
 export default async function WalletPage({ searchParams }: { searchParams: Promise<{ topped?: string; error?: string }> }) {
   const { topped, error } = await searchParams;
-  const customer = await currentCustomer();
-  if (!customer) redirect("/signin?next=/wallet");
-  const db = readDb();
+  const customer = await requireCustomer("/wallet");
+  const [settings, monthOrders, txs] = await Promise.all([getSettings(), getOrdersThisMonth(customer.id), getWalletTransactions(customer.id)]);
   const cur = DESTINATION_COUNTRIES[customer.country].currency;
   const m = (n: number) => formatMoney(n, cur);
-  const txs = db.walletTransactions.filter((t) => t.customerId === customer.id).reverse();
-  const low = customer.walletBalance < 50 * (cur === "GBP" ? 0.8 : cur === "CAD" ? 1.4 : 1);
+    const low = customer.walletBalance < 50 * (cur === "GBP" ? 0.8 : cur === "CAD" ? 1.4 : 1);
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -34,7 +31,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
           </form>
           <p className="mt-2 text-xs text-stone-500">Prototype: no card is charged.</p>
         </div>
-        <DiscountProgress spendUsd={monthlySpendUsd(db.orders, customer.id)} tiers={db.settings.discountTiers} currency={cur} />
+        <DiscountProgress spendUsd={monthlySpendUsd(monthOrders, customer.id)} tiers={settings.discountTiers} currency={cur} />
       </div>
       <div className="card h-fit">
         <h2 className="font-semibold">History</h2>

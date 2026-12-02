@@ -28,15 +28,25 @@ npm test           # pricing and discount rules (vitest)
 
 The requirements brief behind this build is in [`docs/requirements-brief.md`](docs/requirements-brief.md).
 
-Data is kept in `data/db.json`. It is created from the seed data (`src/lib/seed.ts`) the first time the app runs. Delete that file to reset.
+### Database
+
+The app uses **Postgres** through [Drizzle ORM](https://orm.drizzle.team). The schema is in `src/db/schema.ts` and the migrations are in `drizzle/`.
+
+- **Local development:** no setup needed. An embedded Postgres ([PGlite](https://pglite.dev)) is created in `data/pglite/`. Delete that folder to reset.
+- **Production:** set `DATABASE_URL` to any Postgres database. Migrations run automatically on first start, and the demo catalogue is seeded if the database is empty.
+- **Schema changes:** edit `src/db/schema.ts`, then run `npx drizzle-kit generate --name <change>`.
+
+### Accounts
+
+- Customers sign up with an email and a password, which is hashed with scrypt. Sessions are random tokens stored hashed in the database, in an httpOnly cookie that lasts 30 days.
+- **Staff:** accounts whose email is listed in `STAFF_EMAILS` (see `.env.example`) get the staff role when they sign up, and only they can open `/admin`.
 
 ## Placeholders to replace before launch
 
 - **Discount tiers.** The defaults are 5% from US$500, 10% from US$1,500 and 15% from US$3,000 a month. The CEO will set the real model; change it at `/admin`.
 - **Shipping rates** (`settings.shippingRatePerKgUsd`) and **exchange rates** (`USD_RATES` in `src/lib/config.ts`) are demo numbers.
 - **Payments are simulated.** Add a payment provider (for example Stripe, or Paystack/Flutterwave) in `topUpWallet` and `checkout` in `src/app/actions.ts`.
-- **Sign-in** is email-only and has no password. Add real authentication, and put staff authentication in front of `/admin`.
-- **Database.** The JSON file is for the prototype only. Move `src/lib/db.ts` to Postgres before deploying, because serverless hosts don't keep files.
+- **Account extras:** password reset by email, email verification, and rate-limiting on log-in attempts.
 - **Store onboarding.** Stores are seeded for now. A store portal where stores manage their own listings is the next step.
 
 ## Open questions for the CEO
