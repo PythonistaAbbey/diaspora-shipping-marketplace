@@ -12,5 +12,6 @@ export default defineConfig({
   test: {
     env: { PGLITE_DIR: ":memory:", STRIPE_SECRET_KEY: "sk_test_dummy", STRIPE_WEBHOOK_SECRET: "whsec_test_dummy" },
     testTimeout: 30_000,
+    exclude: ["**/node_modules/**", "mobile/**"],
   },
 });
