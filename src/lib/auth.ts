@@ -5,7 +5,8 @@ import { and, eq, gt, lt } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDb, schema } from "@/db";
-import type { Customer } from "./types";
+import { getStoreByOwnerEmail } from "./data";
+import type { Customer, Store } from "./types";
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, keylen: number) => Promise<Buffer>;
 const COOKIE = "dsm_session";
@@ -96,4 +97,12 @@ export async function requireStaff(): Promise<SessionUser> {
   const c = await requireCustomer("/admin");
   if (c.role !== "staff") redirect("/?forbidden=1");
   return c;
+}
+
+/** The signed-in user's store, if their email is a store's owner email. */
+export async function requireStoreOwner(): Promise<{ user: SessionUser; store: Store }> {
+  const user = await requireCustomer("/portal");
+  const store = await getStoreByOwnerEmail(user.email);
+  if (!store) redirect("/?forbidden=store");
+  return { user, store };
 }

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { formatMoney } from "@/lib/config";
 import { requireStaff } from "@/lib/auth";
 import { getOpenOrders, getSettings } from "@/lib/data";
@@ -15,7 +16,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold">Operations</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">Operations</h1>
+        <Link href="/admin/stores" className="btn-secondary">Manage stores</Link>
+      </div>
       <section className="card">
         <h2 className="font-semibold">Monthly volume discounts</h2>
         <p className="mt-1 text-sm text-stone-600">

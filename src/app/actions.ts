@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { endSession, hashPassword, isStaffEmail, requireCustomer, requireStaff, startSession, verifyPassword } from "@/lib/auth";
-import { DESTINATION_COUNTRIES, round2 } from "@/lib/config";
+import { endSession, hashPassword, isStaffEmail, requireCustomer, requireStaff, requireStoreOwner, startSession, verifyPassword } from "@/lib/auth";
+import { DESTINATION_COUNTRIES, ORIGIN_COUNTRIES, round2 } from "@/lib/config";
 import * as data from "@/lib/data";
 import { createOrderCheckout, createTopUpCheckout, paymentsEnabled } from "@/lib/stripe";
 import type { DestinationCountry, DiscountTier, PaymentMethod } from "@/lib/types";
@@ -133,4 +133,73 @@ export async function saveDiscountTiers(formData: FormData) {
   await data.saveDiscountTiers(tiers);
   revalidatePath("/", "layout");
   redirect("/admin?saved=1");
+}
+
+// ---- Store portal: store owners only ----
+
+function parseProductForm(formData: FormData): data.ProductInput | null {
+  const name = String(formData.get("name") ?? "").trim();
+  const category = String(formData.get("category") ?? "").trim();
+  const price = round2(Number(formData.get("price")));
+  const weightKg = Math.round(Number(formData.get("weightKg")) * 1000) / 1000;
+  const inStock = formData.get("inStock") === "on";
+  if (name.length < 2 || name.length > 120 || category.length < 2 || category.length > 60) return null;
+  if (!(price > 0 && price <= 100_000_000) || !(weightKg >= 0.01 && weightKg <= 100)) return null;
+  return { name, category, price, weightKg, inStock };
+}
+
+export async function saveStoreProduct(formData: FormData) {
+  const { store } = await requireStoreOwner();
+  const productId = String(formData.get("productId") ?? "");
+  const input = parseProductForm(formData);
+  if (!input) redirect(`/portal?error=invalid${productId ? `&edit=${productId}` : ""}`);
+  if (productId) {
+    if (!(await data.updateStoreProduct(store.id, productId, input))) redirect("/portal?error=notyours");
+  } else {
+    await data.createProduct(store.id, input);
+  }
+  revalidatePath("/", "layout");
+  redirect("/portal?saved=1");
+}
+
+// ---- Operations: stores (staff only) ----
+
+const EMAIL_OR_EMPTY = (v: FormDataEntryValue | null) => {
+  const s = String(v ?? "").trim().toLowerCase();
+  return s === "" ? null : EMAIL_RE.test(s) ? s : undefined;
+};
+
+export async function createStoreAction(formData: FormData) {
+  await requireStaff();
+  const country = String(formData.get("country")) as keyof typeof ORIGIN_COUNTRIES;
+  const name = String(formData.get("name") ?? "").trim();
+  const city = String(formData.get("city") ?? "").trim();
+  const description = String(formData.get("description") ?? "").trim();
+  const ownerEmail = EMAIL_OR_EMPTY(formData.get("ownerEmail"));
+  if (!(country in ORIGIN_COUNTRIES) || !name || !city || ownerEmail === undefined) redirect("/admin/stores?error=invalid");
+  if (ownerEmail && (await data.getStoreByOwnerEmail(ownerEmail))) redirect("/admin/stores?error=owner");
+  await data.createStore({ name, country, city, description, ownerEmail, currency: ORIGIN_COUNTRIES[country].currency });
+  revalidatePath("/", "layout");
+  redirect("/admin/stores?saved=1");
+}
+
+export async function updateStoreAction(formData: FormData) {
+  await requireStaff();
+  const storeId = String(formData.get("storeId"));
+  const ownerEmail = EMAIL_OR_EMPTY(formData.get("ownerEmail"));
+  if (ownerEmail === undefined) redirect("/admin/stores?error=invalid");
+  const other = ownerEmail ? await data.getStoreByOwnerEmail(ownerEmail) : null;
+  if (other && other.id !== storeId) redirect("/admin/stores?error=owner");
+  await data.updateStoreAdmin(storeId, { ownerEmail, active: formData.get("active") === "on" });
+  revalidatePath("/", "layout");
+  redirect("/admin/stores?saved=1");
+}
+
+export async function setRestrictionsAction(formData: FormData) {
+  await requireStaff();
+  const productId = String(formData.get("productId"));
+  const restricted = formData.getAll("restrictedIn").map(String).filter((c) => c in DESTINATION_COUNTRIES) as DestinationCountry[];
+  await data.setProductRestrictions(productId, restricted);
+  revalidatePath("/", "layout");
+  redirect(`/admin/stores?saved=1#${productId}`);
 }

@@ -9,6 +9,8 @@ export interface Store {
   city: string;
   description: string;
   currency: Currency;
+  ownerEmail?: string | null;
+  active?: boolean;
 }
 
 export interface Product {
@@ -53,6 +55,8 @@ export type OrderStage = (typeof ORDER_STAGES)[number];
 export interface OrderLine {
   productId: string;
   name: string;
+  /** Present on orders placed after the store portal launched. */
+  storeId?: string;
   storeName: string;
   qty: number;
   /** All-in unit price (goods + shipping) in the customer's currency. */

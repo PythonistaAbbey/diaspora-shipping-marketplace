@@ -3,7 +3,7 @@ import Link from "next/link";
 import "./globals.css";
 import { BRAND, DESTINATION_COUNTRIES } from "@/lib/config";
 import { currentCustomer } from "@/lib/auth";
-import { getCartCount } from "@/lib/data";
+import { getCartCount, getStoreByOwnerEmail } from "@/lib/data";
 import { signOut } from "./actions";
 
 export const metadata: Metadata = {
@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const customer = await currentCustomer();
   const cartCount = customer ? await getCartCount(customer.id) : 0;
+  const ownStore = customer ? await getStoreByOwnerEmail(customer.email) : null;
   return (
     <html lang="en">
       <body className="min-h-screen antialiased">
@@ -29,6 +30,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                   <Link href="/orders" className="hover:text-brand-700">Orders</Link>
                   <Link href="/wallet" className="hover:text-brand-700">Wallet</Link>
                   {customer.role === "staff" && <Link href="/admin" className="hover:text-brand-700">Operations</Link>}
+                  {ownStore && <Link href="/portal" className="hover:text-brand-700">My store</Link>}
                 </>
               )}
             </div>

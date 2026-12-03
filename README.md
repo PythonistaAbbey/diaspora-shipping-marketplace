@@ -9,7 +9,7 @@ This is the first working prototype, based on the CEO's brief.
 | CEO requirement | Where it lives |
 | --- | --- |
 | Customers in CA / UK / US shop stores in NG / GH / ZA / KE | `/stores`, `/stores/[id]` |
-| Stores list their own goods and set their own prices | `Product.price` is in the store's currency and is never changed by us |
+| Stores list their own goods and set their own prices | Store portal at `/portal`: stores add products and set prices (in their own currency), weight and stock |
 | All shipping fees are built into the online price | `src/lib/pricing.ts` → `priceItem()` shows one delivered price (goods + shipping, handling, duties) |
 | Buy and ship in one app | Cart → checkout → order tracking (`/cart`, `/checkout`, `/orders`) |
 | Pay per order ("cash") or with a prepaid wallet | `/checkout`, `/wallet` (top-ups, balance, low-balance warning) |
@@ -41,6 +41,12 @@ The app uses **Postgres** through [Drizzle ORM](https://orm.drizzle.team). The s
 - Customers sign up with an email and a password, which is hashed with scrypt. Sessions are random tokens stored hashed in the database, in an httpOnly cookie that lasts 30 days.
 - **Staff:** accounts whose email is listed in `STAFF_EMAILS` (see `.env.example`) get the staff role when they sign up, and only they can open `/admin`.
 
+### Stores
+
+- Staff add a store at `/admin/stores` and enter the owner's email. When the owner signs up or logs in with that email, a **My store** link takes them to `/portal`.
+- In the portal, stores add and edit their products, set prices in their own currency, mark items in or out of stock, and see paid orders to prepare.
+- Staff decide which products can't ship to which country, and can hide a store from customers.
+
 ### Payments (Stripe)
 
 Pay-per-order checkout and wallet top-ups go through **Stripe Checkout**, Stripe's hosted card page.
@@ -60,7 +66,6 @@ How it works:
 - **Discount tiers.** The defaults are 5% from US$500, 10% from US$1,500 and 15% from US$3,000 a month. The CEO will set the real model; change it at `/admin`.
 - **Shipping rates** (`settings.shippingRatePerKgUsd`) and **exchange rates** (`USD_RATES` in `src/lib/config.ts`) are demo numbers.
 - **Account extras:** password reset by email, email verification, and rate-limiting on log-in attempts.
-- **Store onboarding.** Stores are seeded for now. A store portal where stores manage their own listings is the next step.
 
 ## Open questions for the CEO
 

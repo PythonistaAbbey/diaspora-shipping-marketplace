@@ -28,9 +28,12 @@ export async function getSettings(): Promise<Settings> {
   return row.value;
 }
 
-export async function getStores(): Promise<Store[]> {
+/** Stores customers can shop. Pass includeInactive for staff views. */
+export async function getStores(opts: { includeInactive?: boolean } = {}): Promise<Store[]> {
   const db = await getDb();
-  return (await db.select().from(schema.stores).orderBy(asc(schema.stores.name))) as Store[];
+  const q = db.select().from(schema.stores);
+  const rows = await (opts.includeInactive ? q : q.where(eq(schema.stores.active, true))).orderBy(asc(schema.stores.name));
+  return rows as Store[];
 }
 
 export async function getProducts(storeId?: string): Promise<Product[]> {
@@ -208,6 +211,7 @@ export async function placeOrder(
       lines: q.items.map((i) => ({
         productId: i.product.id,
         name: i.product.name,
+        storeId: i.store.id,
         storeName: i.store.name,
         qty: i.qty,
         unitPrice: i.allIn,
@@ -345,4 +349,103 @@ export async function deleteUnstartedOrder(orderId: string) {
   await db
     .delete(schema.orders)
     .where(and(eq(schema.orders.id, orderId), eq(schema.orders.paymentStatus, "pending"), isNull(schema.orders.stripeSessionId)));
+}
+
+// ---------- Store portal ----------
+
+export async function getStoreByOwnerEmail(email: string): Promise<Store | null> {
+  const db = await getDb();
+  const [row] = await db.select().from(schema.stores).where(eq(schema.stores.ownerEmail, email.toLowerCase()));
+  return (row as Store) ?? null;
+}
+
+export interface ProductInput {
+  name: string;
+  category: string;
+  price: number;
+  weightKg: number;
+  inStock: boolean;
+}
+
+export async function createProduct(storeId: string, input: ProductInput): Promise<string> {
+  const db = await getDb();
+  const id = newId("p");
+  await db.insert(schema.products).values({ id, storeId, ...input, restrictedIn: [] });
+  return id;
+}
+
+/** Update a product, but only if it belongs to the given store. Returns false otherwise. */
+export async function updateStoreProduct(storeId: string, productId: string, input: ProductInput): Promise<boolean> {
+  const db = await getDb();
+  const updated = await db
+    .update(schema.products)
+    .set(input)
+    .where(and(eq(schema.products.id, productId), eq(schema.products.storeId, storeId)))
+    .returning({ id: schema.products.id });
+  return updated.length > 0;
+}
+
+export interface StoreOrderItem {
+  orderId: string;
+  createdAt: string;
+  stage: string;
+  stageIndex: number;
+  productId: string;
+  name: string;
+  qty: number;
+}
+
+/** Paid order lines for one store's products, newest first: what the store needs to prepare. */
+export async function getStoreOrderItems(store: Store): Promise<StoreOrderItem[]> {
+  const db = await getDb();
+  const rows = await db
+    .select()
+    .from(schema.orders)
+    .where(eq(schema.orders.paymentStatus, "paid"))
+    .orderBy(desc(schema.orders.createdAt))
+    .limit(500);
+  return rows.flatMap((o) =>
+    o.lines
+      // Older orders only stored the store name, so fall back to it.
+      .filter((l) => (l.storeId ? l.storeId === store.id : l.storeName === store.name))
+      .map((l) => ({
+        orderId: o.id,
+        createdAt: o.createdAt.toISOString(),
+        stage: ORDER_STAGES[o.stageIndex],
+        stageIndex: o.stageIndex,
+        productId: l.productId,
+        name: l.name,
+        qty: l.qty,
+      })),
+  );
+}
+
+// ---------- Staff: stores ----------
+
+export interface StoreInput {
+  name: string;
+  country: Store["country"];
+  city: string;
+  description: string;
+  ownerEmail: string | null;
+}
+
+export async function createStore(input: StoreInput & { currency: Store["currency"] }): Promise<string> {
+  const db = await getDb();
+  const id = newId("st");
+  await db.insert(schema.stores).values({ id, ...input, ownerEmail: input.ownerEmail?.toLowerCase() || null });
+  return id;
+}
+
+export async function updateStoreAdmin(storeId: string, patch: { ownerEmail?: string | null; active?: boolean }) {
+  const db = await getDb();
+  const set: Partial<typeof schema.stores.$inferInsert> = {};
+  if (patch.ownerEmail !== undefined) set.ownerEmail = patch.ownerEmail?.toLowerCase() || null;
+  if (patch.active !== undefined) set.active = patch.active;
+  await db.update(schema.stores).set(set).where(eq(schema.stores.id, storeId));
+}
+
+export async function setProductRestrictions(productId: string, restrictedIn: DestinationCountry[]) {
+  const db = await getDb();
+  await db.update(schema.products).set({ restrictedIn }).where(eq(schema.products.id, productId));
 }

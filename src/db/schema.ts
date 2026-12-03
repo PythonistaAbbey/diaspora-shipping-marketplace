@@ -10,6 +10,11 @@ export const stores = pgTable("stores", {
   city: text("city").notNull(),
   description: text("description").notNull(),
   currency: text("currency").notNull(),
+  /** The store owner's login email. Whoever has an account with this email manages the store in /portal. */
+  ownerEmail: text("owner_email").unique(),
+  /** Hidden from customers when false. */
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const products = pgTable(
