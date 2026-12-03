@@ -8,15 +8,13 @@
     "scheme": "shiphome",
     "userInterfaceStyle": "dark",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/images/icon.png",
       "bundleIdentifier": "com.shiphome.app"
     },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#0b0f14",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.shiphome.app"
@@ -33,7 +31,7 @@
         {
           "backgroundColor": "#0b0f14",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 96
+          "imageWidth": 160
         }
       ],
       "expo-secure-store",

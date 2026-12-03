@@ -117,7 +117,7 @@ function ProductCard({ p, index, currency, colors, count, busy, onAdd }: { p: Pr
     <Animated.View entering={FadeInDown.delay(50 * index).springify().damping(16)} style={styles.cell}>
       <Glass style={styles.product} glow={count ? colors : undefined}>
         <View style={styles.emojiTile}>
-          <Text style={{ fontSize: 40 }}>{emojiFor(p.category)}</Text>
+          <Text style={{ fontSize: 40 }}>{emojiFor(p.category, p.name)}</Text>
           {count > 0 && (
             <Animated.View key={count} entering={ZoomIn.springify()} style={styles.addedBadge}>
               <Text style={styles.addedText}>×{count}</Text>

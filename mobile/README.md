@@ -1,56 +1,62 @@
-# Welcome to your Expo app 👋
+# ShipHome mobile app
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The customer app for ShipHome, built with [Expo](https://expo.dev) (SDK 58, React Native, Expo Router).
+Customers browse stores in Nigeria, Ghana, South Africa and Kenya, fill a cart, pay from their wallet
+or by card, top up the wallet and track each parcel to Canada, the UK or the US.
 
-## Get started
+It uses the same backend as the website: the JSON endpoints in
+`src/app/api/mobile/[...path]/route.ts`, signed in with a bearer token.
 
-1. Install dependencies
+| Shop | Store | Cart | Checkout | Tracking | Wallet |
+| --- | --- | --- | --- | --- | --- |
+| ![](../docs/mobile-screenshots/02-shop.jpg) | ![](../docs/mobile-screenshots/03-store.jpg) | ![](../docs/mobile-screenshots/04-cart.jpg) | ![](../docs/mobile-screenshots/05-checkout.jpg) | ![](../docs/mobile-screenshots/07-tracking.jpg) | ![](../docs/mobile-screenshots/08-wallet.jpg) |
 
+## Try it on your phone
+
+1. Install **Expo Go** from the App Store or Google Play.
+2. On your computer, start the backend from the repository root:
    ```bash
    npm install
+   npm run dev          # the website and API on port 3000
    ```
-
-2. Start the app
-
+3. In a second terminal, start the app:
    ```bash
+   cd mobile
+   npm install
    npx expo start
    ```
+4. Scan the QR code it prints (Camera app on iPhone, Expo Go on Android). Keep the phone on the same
+   Wi-Fi as the computer: the app finds the backend on your computer's address automatically.
 
-In the output, you'll find options to open the app in a
+To point the app at a deployed site instead, set `EXPO_PUBLIC_API_URL`, e.g.
+`EXPO_PUBLIC_API_URL=https://your-site.vercel.app npx expo start`. That also works when the phone
+isn't on the same network (add `--tunnel`).
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Press `w` in the Expo terminal to open the app in a browser.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Design
 
-## Get a fresh project
+Colours match the website redesign (`src/app/globals.css`): Nigeria green, Ghana gold and red,
+South Africa blue, Kenya red and Canada red, on dark frosted glass (`src/theme.ts`,
+`src/components/Glass.tsx`). Flag-colour lights drift behind every screen, buttons spring under the
+finger with a haptic tick, the cart badge pops, and tracking flies a plane along the route.
 
-When you're ready, run:
+## Payments
 
-```bash
-npm run reset-project
-```
+Without `STRIPE_SECRET_KEY` on the backend, wallet top-ups and card orders are simulated, as on the
+website. With Stripe on, the app opens Stripe Checkout in an in-app browser and comes back through
+`/api/mobile/payments/return` to `shiphome://payments`.
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Code
 
-### Other setup steps
+- `src/app/` screens (Expo Router): `(tabs)/` Shop, Cart, Track, Wallet; `store/[id]`, `order/[id]`, `checkout`, `signin`
+- `src/lib/api.ts` backend address and requests; `session.tsx` sign-in state; token kept in the secure keychain
+- `src/components/` glass surfaces, tab bar, buttons and small UI pieces
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Checks: `npx tsc --noEmit` and `npx expo lint`.
 
-## Learn more
+## Publishing to the stores
 
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Build with EAS (`npx eas-cli@latest build`), which needs an Expo account and Apple/Google developer
+accounts. The bundle id is `com.shiphome.app` in `app.json`; change it before the first build if
+you want another.

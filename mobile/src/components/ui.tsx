@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
@@ -110,8 +111,8 @@ export function Progress({ value, colors = [C.green, C.gold] }: { value: number;
   const anim = useAnimatedStyle(() => ({ width: w * p.value }));
   return (
     <View style={styles.track} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
-      <Animated.View style={[styles.bar, anim, { backgroundColor: colors[0] }]}>
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: colors[1], opacity: 0.55, left: '50%' }]} />
+      <Animated.View style={[styles.bar, anim]}>
+        <LinearGradient colors={colors as [string, string]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
       </Animated.View>
     </View>
   );
@@ -184,6 +185,6 @@ const styles = StyleSheet.create({
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: C.glass, borderRadius: R.pill, borderWidth: 1, borderColor: C.glassBorder, padding: 3 },
   stepBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: C.glassStrong },
   track: { height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.1)', overflow: 'hidden' },
-  bar: { height: 10, borderRadius: 5, overflow: 'hidden' },
-  input: { color: C.text, fontSize: 16, paddingHorizontal: 16, paddingVertical: 14 },
+  bar: { height: 10, borderRadius: 5, overflow: 'hidden', minWidth: 10 },
+  input: { color: C.text, fontSize: 16, paddingHorizontal: 16, paddingVertical: 14, position: 'relative' },
 });

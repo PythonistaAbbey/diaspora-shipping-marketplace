@@ -102,7 +102,7 @@ export default function WalletScreen() {
           {AMOUNTS.map((a) => {
             const on = a === amount;
             return (
-              <Pressy key={a} onPress={() => setAmount(a)} style={{ flex: 1 }} accessibilityRole="radio" accessibilityState={{ checked: on }}>
+              <Pressy key={a} onPress={() => setAmount(a)} containerStyle={{ flex: 1 }} accessibilityRole="radio" accessibilityState={{ checked: on }}>
                 <View style={[styles.amount, on && styles.amountOn]}>
                   <Text style={[styles.amountText, on && { color: C.ink }]}>{money(a, cur).replace(/\.00$/, '')}</Text>
                 </View>
@@ -181,12 +181,12 @@ const styles = StyleSheet.create({
   signOut: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 36 },
   cardShadow: { borderRadius: R.lg, shadowColor: C.green, shadowOpacity: 0.5, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 12 },
   balanceCard: { borderRadius: R.lg, padding: S.xl, gap: 4, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' },
-  sheen: { position: 'absolute', top: 0, right: 0, width: '80%', height: '100%' },
+  sheen: { position: 'absolute', top: 0, right: 0, left: 0, bottom: 0 },
   balance: { color: C.white, fontSize: 40, fontWeight: '900', letterSpacing: -1, marginTop: S.md },
   amounts: { flexDirection: 'row', gap: S.sm },
   amount: { paddingVertical: 12, borderRadius: R.md, alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.07)', borderWidth: 1, borderColor: C.glassBorder },
   amountOn: { backgroundColor: C.gold, borderColor: C.gold },
-  amountText: { color: C.text, fontWeight: '800' },
+  amountText: { color: C.text, fontWeight: '800', fontSize: 14 },
   tx: { flexDirection: 'row', alignItems: 'center', gap: S.md, paddingVertical: S.md },
   txBorder: { borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)' },
   txIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },

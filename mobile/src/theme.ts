@@ -56,8 +56,14 @@ export const CATEGORY_EMOJI: Record<string, string> = {
   'Soup ingredients': '🍲',
   'Grains & flours': '🌾',
   'Seafood (dried)': '🦐',
-  Spices: '🌶️',
+  Spices: '🧂',
   Sauces: '🫙',
   'Tea & coffee': '🍵',
 };
-export const emojiFor = (category: string) => CATEGORY_EMOJI[category] ?? '🛍️';
+export const emojiFor = (category: string, name = '') => {
+  const n = name.toLowerCase();
+  if (n.includes('coffee')) return '☕';
+  if (/pepper|bonnet|suya|yaji/.test(n)) return '🌶️';
+  if (n.includes('tea')) return '🍵';
+  return CATEGORY_EMOJI[category] ?? '🛍️';
+};

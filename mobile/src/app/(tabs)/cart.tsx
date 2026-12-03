@@ -51,7 +51,7 @@ export default function CartScreen() {
             <Animated.View key={i.productId} entering={FadeInDown.delay(idx * 50)} exiting={FadeOutLeft} layout={LinearTransition.springify()}>
               <Glass style={styles.line} glow={i.restricted ? [C.red, C.kenyaRed] : undefined}>
                 <View style={styles.thumb}>
-                  <Text style={{ fontSize: 30 }}>{emojiFor(i.category)}</Text>
+                  <Text style={{ fontSize: 30 }}>{emojiFor(i.category, i.name)}</Text>
                 </View>
                 <View style={{ flex: 1, gap: 2 }}>
                   <T style={{ fontWeight: '700' }} numberOfLines={2}>

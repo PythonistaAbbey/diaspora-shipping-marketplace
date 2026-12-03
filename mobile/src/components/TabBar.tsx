@@ -33,7 +33,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
           return (
             <Pressy
               key={route.key}
-              style={styles.item}
+              containerStyle={styles.item}
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
               accessibilityLabel={label}
@@ -68,10 +68,10 @@ const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 16, right: 16, alignItems: 'center' },
   bar: { flexDirection: 'row', padding: 7, gap: 4, width: '100%', maxWidth: 480, shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 12 },
   edge: { position: 'absolute', top: 0, left: 24, right: 24, opacity: 0.9 },
-  item: { flexGrow: 1, alignItems: 'center' },
+  item: { flex: 1, alignItems: 'center' },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, height: 48, borderRadius: R.pill },
   pillOff: { height: 48, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },
   label: { color: C.white, fontWeight: '800', fontSize: 14 },
-  badge: { position: 'absolute', top: 2, right: '22%', minWidth: 20, height: 20, borderRadius: 10, backgroundColor: C.gold, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderWidth: 2, borderColor: C.ink },
+  badge: { position: 'absolute', top: -2, right: 2, minWidth: 20, height: 20, borderRadius: 10, backgroundColor: C.gold, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderWidth: 2, borderColor: C.ink },
   badgeText: { color: C.ink, fontSize: 11, fontWeight: '900', minWidth: 0 },
 });

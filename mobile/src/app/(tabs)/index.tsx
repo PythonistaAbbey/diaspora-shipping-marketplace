@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
 import { FlagStripe } from '@/components/FlagStripe';
 import { Glass } from '@/components/Glass';
@@ -55,7 +55,7 @@ export default function ShopScreen() {
       {/* Header */}
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
-          <Animated.View key={w} entering={FadeInDown.duration(400)} exiting={FadeOut.duration(200)} style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+          <Animated.View key={w} entering={FadeInDown.duration(400)} style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
             <Text style={{ fontSize: 16 }}>{WELCOMES[w].flag}</Text>
             <T v="small" style={{ color: C.gold }}>
               {WELCOMES[w].word}
@@ -162,7 +162,7 @@ function StoreCard({ store, index }: { store: StoreSummary; index: number }) {
             {store.description}
           </T>
           <View style={styles.cardBottom}>
-            <Text style={{ fontSize: 18, letterSpacing: 4 }}>{store.categories.map(emojiFor).join('')}</Text>
+            <Text style={{ fontSize: 18, letterSpacing: 4 }}>{store.categories.map((c) => emojiFor(c)).join('')}</Text>
             <Animated.View entering={FadeIn.delay(200)} style={styles.count}>
               <Text style={styles.countText}>{store.productCount} items</Text>
             </Animated.View>
@@ -184,7 +184,8 @@ const styles = StyleSheet.create({
   routeFlags: { fontSize: 18 },
   dash: { flex: 1, height: 1, borderTopWidth: 1, borderStyle: 'dashed', borderColor: C.textFaint },
   search: { flexDirection: 'row', alignItems: 'center', gap: S.sm, paddingHorizontal: S.lg },
-  searchInput: { flex: 1, color: C.text, fontSize: 16, paddingVertical: 14 },
+  // position: relative keeps the web input above the glass layers.
+  searchInput: { flex: 1, color: C.text, fontSize: 16, paddingVertical: 14, position: 'relative' },
   card: { padding: S.lg, gap: S.md },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: S.md },
   flagBubble: { width: 50, height: 50, borderRadius: 25, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.glassBorder },

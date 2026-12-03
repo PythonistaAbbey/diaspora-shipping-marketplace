@@ -35,7 +35,7 @@ export function Glass({
       )}
       {glow && (
         <LinearGradient
-          colors={glow.map((c) => c + '33') as unknown as readonly [string, string, ...string[]]}
+          colors={glow.map((c) => c + '2b') as unknown as readonly [string, string, ...string[]]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}

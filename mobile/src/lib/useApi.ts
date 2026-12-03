@@ -2,9 +2,13 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import { api } from './api';
+import { useSession } from './session';
 
 /** Fetch an endpoint whenever the screen comes into focus; pull-to-refresh calls reload. */
 export function useApi<T>(path: string | null) {
+  // Wait until the saved sign-in has been restored, and refetch when the user changes.
+  const { ready, user } = useSession();
+  const uid = user?.id ?? null;
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -12,7 +16,7 @@ export function useApi<T>(path: string | null) {
 
   const load = useCallback(
     async (pull = false) => {
-      if (!path) return;
+      if (!path || !ready) return;
       if (pull) setRefreshing(true);
       else setLoading(true);
       try {
@@ -26,7 +30,8 @@ export function useApi<T>(path: string | null) {
         setRefreshing(false);
       }
     },
-    [path],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [path, ready, uid],
   );
 
   useFocusEffect(

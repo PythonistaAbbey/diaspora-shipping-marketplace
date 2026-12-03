@@ -10,10 +10,13 @@ export function Pressy({
   onPress,
   haptic = 'light',
   scaleTo = 0.96,
+  containerStyle,
   ...rest
 }: Omit<PressableProps, 'style' | 'children'> & {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
+  /** Layout style for the outer touch area, e.g. flex: 1 in a row. */
+  containerStyle?: StyleProp<ViewStyle>;
   haptic?: 'light' | 'medium' | 'success' | 'none';
   scaleTo?: number;
 }) {
@@ -22,6 +25,7 @@ export function Pressy({
   return (
     <Pressable
       {...rest}
+      style={containerStyle}
       onPressIn={(e) => {
         s.set(withSpring(scaleTo, { damping: 15, stiffness: 400 }));
         rest.onPressIn?.(e);
