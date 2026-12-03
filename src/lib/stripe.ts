@@ -24,7 +24,7 @@ export const paymentsEnabled = () => !!process.env.STRIPE_SECRET_KEY;
 /** Stripe wants amounts in the smallest currency unit. CAD, GBP and USD all have 2 decimals. */
 export const toMinorUnits = (amount: number) => Math.round(round2(amount) * 100);
 
-async function baseUrl(): Promise<string> {
+export async function baseUrl(): Promise<string> {
   if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, "");
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
@@ -38,6 +38,9 @@ export async function createOrderCheckout(opts: {
   email: string;
   total: number;
   currency: Currency;
+  /** Optional overrides, used by the mobile app to come back to the app after paying. */
+  successUrl?: string;
+  cancelUrl?: string;
 }): Promise<string> {
   const stripe = getStripe()!;
   const base = await baseUrl();
@@ -57,8 +60,8 @@ export async function createOrderCheckout(opts: {
     ],
     metadata: { kind: "order", orderId: opts.orderId, customerId: opts.customerId },
     payment_intent_data: { metadata: { kind: "order", orderId: opts.orderId } },
-    success_url: `${base}/payments/return?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${base}/checkout?cancelled=1`,
+    success_url: opts.successUrl ?? `${base}/payments/return?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: opts.cancelUrl ?? `${base}/checkout?cancelled=1`,
   });
   await data.attachStripeSession(opts.orderId, session.id);
   return session.url!;
@@ -69,6 +72,8 @@ export async function createTopUpCheckout(opts: {
   email: string;
   amount: number;
   currency: Currency;
+  successUrl?: string;
+  cancelUrl?: string;
 }): Promise<string> {
   const stripe = getStripe()!;
   const base = await baseUrl();
@@ -87,8 +92,8 @@ export async function createTopUpCheckout(opts: {
       },
     ],
     metadata: { kind: "topup", customerId: opts.customerId },
-    success_url: `${base}/payments/return?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${base}/wallet?cancelled=1`,
+    success_url: opts.successUrl ?? `${base}/payments/return?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: opts.cancelUrl ?? `${base}/wallet?cancelled=1`,
   });
   return session.url!;
 }

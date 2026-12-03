@@ -61,6 +61,12 @@ How it works:
 - Only paid orders count towards the monthly discount and show up on the operations page.
 - Without `STRIPE_SECRET_KEY`, the app runs with simulated payments, so local development needs no Stripe account.
 
+## Mobile app
+
+A customer app for iPhone and Android lives in [`mobile/`](mobile/README.md) (Expo / React Native). It talks to this
+backend through the JSON API at `/api/mobile/*` (`src/app/api/mobile/[...path]/route.ts`), which uses bearer tokens
+stored in the same sessions table as website logins. See the mobile README to run it on your phone with Expo Go.
+
 ## Placeholders to replace before launch
 
 - **Discount tiers.** The defaults are 5% from US$500, 10% from US$1,500 and 15% from US$3,000 a month. The CEO will set the real model; change it at `/admin`.
