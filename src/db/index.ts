@@ -19,9 +19,13 @@ import * as schema from "./schema";
 function connect() {
   const migrationsFolder = path.join(process.cwd(), "drizzle");
   if (process.env.DATABASE_URL) {
-    const client = postgres(process.env.DATABASE_URL, { max: 10 });
+    // Serverless hosts (Vercel) run many small instances, so keep each pool small.
+    const client = postgres(process.env.DATABASE_URL, { max: process.env.VERCEL ? 1 : 10, prepare: false });
     const db = drizzlePg(client, { schema }) as unknown as DB;
     return { db, ready: migratePg(db as never, { migrationsFolder }).then(() => seed(db)) };
+  }
+  if (process.env.VERCEL) {
+    throw new Error("DATABASE_URL is not set. Add your Postgres connection string in the Vercel project settings.");
   }
   const dataDir = process.env.PGLITE_DIR ?? path.join(process.cwd(), "data", "pglite");
   const client = dataDir === ":memory:" ? new PGlite() : new PGlite(dataDir);
