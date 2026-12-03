@@ -18,7 +18,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     <div className="grid gap-6 lg:grid-cols-3">
       <div className="space-y-4 lg:col-span-2">
         {placed && order.paymentStatus === "paid" && <p className="rounded bg-brand-50 px-3 py-2 text-sm text-brand-900">Order placed. We&apos;ll buy your items from the store and ship them to you.</p>}
-        <h1 className="text-2xl font-bold">Order {order.id}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Order {order.id}</h1>
         <div className="card">
           <ul className="divide-y divide-stone-100 text-sm">
             {order.lines.map((l) => (

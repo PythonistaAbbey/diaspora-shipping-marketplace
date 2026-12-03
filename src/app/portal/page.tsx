@@ -22,7 +22,7 @@ export default async function PortalPage({ searchParams }: { searchParams: Promi
     <div className="space-y-8">
       <div>
         <p className="text-sm text-stone-500">Store portal</p>
-        <h1 className="text-2xl font-bold">{store.name}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">{store.name}</h1>
         <p className="text-stone-600">
           {ORIGIN_COUNTRIES[store.country].flag} {store.city}, {ORIGIN_COUNTRIES[store.country].name} ·{" "}
           <Link href={`/stores/${store.id}`} className="underline">View your shop page</Link>

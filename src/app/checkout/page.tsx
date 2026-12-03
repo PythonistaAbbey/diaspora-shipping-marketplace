@@ -29,7 +29,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="mx-auto max-w-xl space-y-4">
-      <h1 className="text-2xl font-bold">Checkout</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">Checkout</h1>
       {cancelled && <p className="rounded bg-amber-50 px-3 py-2 text-sm text-amber-800">Payment cancelled. Your cart is still here.</p>}
       {error && <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">{ERRORS[error] ?? "Something went wrong."}</p>}
       <div className="card space-y-1 text-sm">

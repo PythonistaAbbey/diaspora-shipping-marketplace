@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
+import { NavLink } from "@/components/NavLink";
 import { BRAND, DESTINATION_COUNTRIES } from "@/lib/config";
 import { currentCustomer } from "@/lib/auth";
 import { getCartCount, getStoreByOwnerEmail } from "@/lib/data";
@@ -9,6 +10,13 @@ import { signOut } from "./actions";
 export const metadata: Metadata = {
   title: `${BRAND} | Shop African stores, delivered to your door`,
   description: "Buy from stores in Nigeria, Ghana, South Africa and Kenya and ship to Canada, the UK and the US in one app.",
+  appleWebApp: { capable: true, title: BRAND, statusBarStyle: "default" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#006b3f",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -18,42 +26,63 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="en">
       <body className="min-h-screen antialiased">
-        <header className="border-b border-stone-200 bg-white">
-          <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-            <Link href="/" className="text-lg font-bold text-brand-700">📦 {BRAND}</Link>
-            {/* On phones the links drop to their own full-width row under the logo and cart. */}
-            <div className="order-last flex w-full gap-5 overflow-x-auto text-sm md:order-none md:w-auto">
-              <Link href="/stores" className="hover:text-brand-700">Stores</Link>
-              <Link href="/rates" className="hover:text-brand-700">Rates</Link>
+        <div className="aurora" aria-hidden />
+        <header className="glass sticky top-0 z-30 rounded-none border-x-0 border-t-0">
+          <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+            <Link href="/" className="group flex items-center gap-2 text-lg font-extrabold tracking-tight text-brand-900">
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-600 via-gold to-flag-red text-lg shadow-md transition duration-300 group-hover:rotate-6 group-hover:scale-110">
+                📦
+              </span>
+              {BRAND}
+            </Link>
+            {/* On phones the links drop to their own scrollable row under the logo and cart. */}
+            <div className="order-last -mx-1 flex w-full gap-1 overflow-x-auto pb-1 text-sm font-medium md:order-none md:mx-0 md:w-auto md:pb-0">
+              <NavLink href="/stores">Stores</NavLink>
+              <NavLink href="/rates">Rates</NavLink>
               {customer && (
                 <>
-                  <Link href="/orders" className="hover:text-brand-700">Orders</Link>
-                  <Link href="/wallet" className="hover:text-brand-700">Wallet</Link>
-                  {customer.role === "staff" && <Link href="/admin" className="hover:text-brand-700">Operations</Link>}
-                  {ownStore && <Link href="/portal" className="hover:text-brand-700">My store</Link>}
+                  <NavLink href="/orders">Orders</NavLink>
+                  <NavLink href="/wallet">Wallet</NavLink>
+                  {customer.role === "staff" && <NavLink href="/admin">Operations</NavLink>}
+                  {ownStore && <NavLink href="/portal">My store</NavLink>}
                 </>
               )}
             </div>
-            <div className="ml-auto flex items-center gap-4 text-sm">
-              <Link href="/cart" className="hover:text-brand-700">
-                Cart{cartCount > 0 && <span className="ml-1 rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-white">{cartCount}</span>}
+            <div className="ml-auto flex items-center gap-3 text-sm">
+              <Link
+                href="/cart"
+                className="relative flex items-center gap-1.5 rounded-full px-3 py-1.5 font-medium text-stone-800 transition hover:bg-white/70"
+                aria-label={`Cart, ${cartCount} items`}
+              >
+                <span aria-hidden>🛒</span> Cart
+                {cartCount > 0 && (
+                  <span key={cartCount} className="animate-pop rounded-full bg-flag-red px-2 py-0.5 text-xs font-bold text-white shadow">
+                    {cartCount}
+                  </span>
+                )}
               </Link>
               {customer ? (
                 <>
-                  <span className="hidden text-stone-500 sm:inline">
+                  <span className="hidden text-stone-600 sm:inline">
                     {DESTINATION_COUNTRIES[customer.country].flag} {customer.name}
                   </span>
-                  <form action={signOut}><button className="text-stone-500 hover:text-stone-800">Sign out</button></form>
+                  <form action={signOut}>
+                    <button className="rounded-full px-3 py-1.5 text-stone-600 transition hover:bg-white/70 hover:text-stone-900">Sign out</button>
+                  </form>
                 </>
               ) : (
                 <Link href="/signin" className="btn">Sign in</Link>
               )}
             </div>
           </nav>
+          <div className="flag-stripe h-1 w-full opacity-90" aria-hidden />
         </header>
         <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
-        <footer className="mx-auto max-w-6xl px-4 pb-10 text-xs text-stone-500">
-          Prices include shipping, handling and duties to your country. Store prices are set by each store.
+        <footer className="mx-auto max-w-6xl px-4 pb-10">
+          <div className="glass flex flex-col gap-2 rounded-2xl px-5 py-4 text-xs text-stone-600 sm:flex-row sm:items-center sm:justify-between">
+            <span>Prices include shipping, handling and duties to your country. Store prices are set by each store.</span>
+            <span aria-label="Countries we connect">🇳🇬 🇬🇭 🇿🇦 🇰🇪 → 🇨🇦 🇬🇧 🇺🇸</span>
+          </div>
         </footer>
       </body>
     </html>
