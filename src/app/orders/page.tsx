@@ -11,10 +11,10 @@ export default async function OrdersPage() {
   const orders = await getCustomerOrders(customer.id);
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Orders</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">Orders</h1>
       {orders.length === 0 && <p className="text-stone-500">No orders yet.</p>}
       {orders.map((o) => (
-        <Link key={o.id} href={`/orders/${o.id}`} className="card flex items-center justify-between hover:border-brand-600">
+        <Link key={o.id} href={`/orders/${o.id}`} className="card card-hover flex items-center justify-between">
           <span>
             <span className="font-semibold">{o.id}</span>
             <span className="block text-xs text-stone-500">{new Date(o.createdAt).toLocaleDateString()} · {o.lines.length} item type(s)</span>

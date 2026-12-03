@@ -22,7 +22,7 @@ export default async function AdminStoresPage({ searchParams }: { searchParams: 
     <div className="space-y-8">
       <div>
         <Link href="/admin" className="text-sm text-stone-500 hover:underline">← Operations</Link>
-        <h1 className="mt-2 text-2xl font-bold">Stores</h1>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-tight">Stores</h1>
         <p className="text-sm text-stone-600">
           Add a store and enter its owner&apos;s email. When the owner creates an account (or logs in) with that email, they can manage the store&apos;s products at <code>/portal</code>.
         </p>

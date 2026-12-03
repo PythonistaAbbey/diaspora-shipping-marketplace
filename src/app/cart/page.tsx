@@ -25,7 +25,7 @@ export default async function CartPage() {
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <div className="space-y-3 lg:col-span-2">
-        <h1 className="text-2xl font-bold">Cart</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Cart</h1>
         {q.items.map((i) => (
           <div key={i.product.id} className="card flex items-center gap-4">
             <div className="flex-1">

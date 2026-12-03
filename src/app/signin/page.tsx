@@ -23,12 +23,13 @@ export default async function SignInPage({
   const nextQs = `next=${encodeURIComponent(next)}`;
 
   return (
-    <div className="card mx-auto max-w-md">
-      <div className="mb-5 flex gap-1 rounded-lg bg-stone-100 p-1 text-sm font-medium">
-        <Link href={`/signin?${nextQs}`} className={`flex-1 rounded-md py-2 text-center ${!signup ? "bg-white shadow-sm" : "text-stone-500"}`}>
+    <div className="card animate-rise mx-auto max-w-md overflow-hidden">
+      <div className="flag-stripe -mx-5 -mt-5 mb-5 h-1.5" aria-hidden />
+      <div className="mb-5 flex gap-1 rounded-xl bg-stone-900/5 p-1 text-sm font-medium">
+        <Link href={`/signin?${nextQs}`} className={`flex-1 rounded-lg py-2 text-center transition ${!signup ? "bg-white shadow-md" : "text-stone-500 hover:text-stone-800"}`}>
           Log in
         </Link>
-        <Link href={`/signin?mode=signup&${nextQs}`} className={`flex-1 rounded-md py-2 text-center ${signup ? "bg-white shadow-sm" : "text-stone-500"}`}>
+        <Link href={`/signin?mode=signup&${nextQs}`} className={`flex-1 rounded-lg py-2 text-center transition ${signup ? "bg-white shadow-md" : "text-stone-500 hover:text-stone-800"}`}>
           Create account
         </Link>
       </div>

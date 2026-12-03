@@ -13,7 +13,7 @@ export default async function RatesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Shipping rates</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Shipping rates</h1>
         <p className="mt-1 max-w-2xl text-stone-600">
           One all-inclusive rate. Handling, customs duties, insurance and delivery are built in, so there are no extra
           fees at checkout or on delivery.

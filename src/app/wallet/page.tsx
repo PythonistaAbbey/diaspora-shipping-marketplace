@@ -19,10 +19,10 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold">Wallet</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Wallet</h1>
         <div className="card">
           <p className="text-sm text-stone-500">Balance</p>
-          <p className="text-3xl font-bold">{m(customer.walletBalance)}</p>
+          <p className="bg-gradient-to-r from-brand-700 via-brand-600 to-gold-dark bg-clip-text text-4xl font-extrabold tracking-tight text-transparent">{m(customer.walletBalance)}</p>
           {low && <p className="mt-2 text-sm text-amber-700">Your balance is running low. Top up to keep shipping from your wallet.</p>}
           {topped && <p className="mt-2 text-sm text-brand-700">Top-up added.</p>}
           {cancelled && <p className="mt-2 text-sm text-amber-700">Top-up cancelled. No money was taken.</p>}

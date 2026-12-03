@@ -17,7 +17,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Operations</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Operations</h1>
         <Link href="/admin/stores" className="btn-secondary">Manage stores</Link>
       </div>
       <section className="card">
