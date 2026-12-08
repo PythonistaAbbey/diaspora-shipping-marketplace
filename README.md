@@ -1,5 +1,7 @@
 # diaspora-shipping-marketplace
 
+**Live site:** https://diaspora-shipping-marketplace.vercel.app (hosted on Vercel, database on Neon Postgres)
+
 A shopping and shipping app (working name **ShipHome**). Customers in Canada, the UK and the US buy from stores in Nigeria, Ghana, South Africa and Kenya, and the logistics company ships the goods to them.
 
 This is the first working prototype, based on the CEO's brief.
