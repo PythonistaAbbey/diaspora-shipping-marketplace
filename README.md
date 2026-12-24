@@ -62,6 +62,7 @@ How it works:
 - A top-up credits the wallet with the amount Stripe actually charged, and only once, even if the webhook is delivered several times.
 - Only paid orders count towards the monthly discount and show up on the operations page.
 - Without `STRIPE_SECRET_KEY`, the app runs with simulated payments, so local development needs no Stripe account.
+- While payments are simulated, every page shows a "This is a demo" notice and orders are labelled as demo orders. Both switch off when you add the key. Orders placed as demos by card keep their label.
 
 ## Mobile app
 

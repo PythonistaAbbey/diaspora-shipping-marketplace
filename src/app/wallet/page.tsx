@@ -32,7 +32,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
             <button className="btn whitespace-nowrap">Top up</button>
           </form>
           <p className="mt-2 text-xs text-stone-500">
-            {paymentsEnabled() ? "You\u2019ll pay by card on Stripe\u2019s secure page." : "Simulated: no card is charged (Stripe is not configured)."}
+            {paymentsEnabled() ? "You\u2019ll pay by card on Stripe\u2019s secure page." : "Demo: the balance is pretend money and no card is charged."}
           </p>
         </div>
         <DiscountProgress spendUsd={monthlySpendUsd(monthOrders, customer.id)} tiers={settings.discountTiers} currency={cur} />

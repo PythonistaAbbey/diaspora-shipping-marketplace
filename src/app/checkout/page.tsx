@@ -60,7 +60,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
             <span>
               <span className="font-medium">Pay per order</span>
               <span className="block text-xs text-stone-500">
-                {paymentsEnabled() ? "Pay by card securely with Stripe." : "Card payment for this order only (simulated: Stripe is not configured)."}
+                {paymentsEnabled() ? "Pay by card securely with Stripe." : "Demo: no card is needed and nothing is charged."}
               </span>
             </span>
           </label>
