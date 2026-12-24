@@ -3,7 +3,7 @@ import Stripe from "stripe";
 import { headers } from "next/headers";
 import { BRAND, round2 } from "./config";
 import * as data from "./data";
-import type { Currency } from "./types";
+import type { Currency, Order } from "./types";
 
 /**
  * Stripe is switched on by setting STRIPE_SECRET_KEY. Without it the app runs in
@@ -20,6 +20,10 @@ export function getStripe(): Stripe | null {
 }
 
 export const paymentsEnabled = () => !!process.env.STRIPE_SECRET_KEY;
+
+/** Demo orders were placed without a real payment, so nothing will be bought or shipped for them. */
+export const isDemoOrder = (o: Pick<Order, "payment" | "paymentStatus" | "stripeSessionId">) =>
+  !paymentsEnabled() || (o.payment === "cash" && o.paymentStatus === "paid" && !o.stripeSessionId);
 
 /** Stripe wants amounts in the smallest currency unit. CAD, GBP and USD all have 2 decimals. */
 export const toMinorUnits = (amount: number) => Math.round(round2(amount) * 100);

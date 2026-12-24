@@ -5,11 +5,20 @@ import { NavLink } from "@/components/NavLink";
 import { BRAND, DESTINATION_COUNTRIES } from "@/lib/config";
 import { currentCustomer } from "@/lib/auth";
 import { getCartCount, getStoreByOwnerEmail } from "@/lib/data";
+import { paymentsEnabled } from "@/lib/stripe";
 import { signOut } from "./actions";
 
+const title = `${BRAND} | Shop African stores, delivered to your door`;
+const description = "Buy from stores in Nigeria, Ghana, South Africa and Kenya and ship to Canada, the UK and the US in one app.";
+
 export const metadata: Metadata = {
-  title: `${BRAND} | Shop African stores, delivered to your door`,
-  description: "Buy from stores in Nigeria, Ghana, South Africa and Kenya and ship to Canada, the UK and the US in one app.",
+  // Link previews need absolute image URLs. Without APP_URL, Next.js uses the Vercel production domain.
+  metadataBase: process.env.APP_URL ? new URL(process.env.APP_URL) : undefined,
+  title,
+  description,
+  // The preview image itself is src/app/opengraph-image.png.
+  openGraph: { type: "website", siteName: BRAND, title, description },
+  twitter: { card: "summary_large_image", title, description },
   appleWebApp: { capable: true, title: BRAND, statusBarStyle: "default" },
 };
 
@@ -77,6 +86,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           </nav>
           <div className="flag-stripe h-1 w-full opacity-90" aria-hidden />
         </header>
+        {!paymentsEnabled() && (
+          <p role="note" className="bg-gold px-4 py-2 text-center text-sm text-ink">
+            <strong>This is a demo.</strong> The stores are samples, no payment is taken and nothing will be shipped. Please don&apos;t enter your real address.
+          </p>
+        )}
         <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
         <footer className="mx-auto max-w-6xl px-4 pb-10">
           <div className="glass flex flex-col gap-2 rounded-2xl px-5 py-4 text-xs text-stone-600 sm:flex-row sm:items-center sm:justify-between">

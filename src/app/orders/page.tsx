@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatMoney } from "@/lib/config";
 import { requireCustomer } from "@/lib/auth";
 import { getCustomerOrders } from "@/lib/data";
+import { isDemoOrder } from "@/lib/stripe";
 import { ORDER_STAGES } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +23,7 @@ export default async function OrdersPage() {
           <span className="text-right">
             <span className="block font-semibold">{formatMoney(o.total, o.currency)}</span>
             <span className={`text-xs ${o.paymentStatus === "paid" ? "text-brand-700" : "text-amber-700"}`}>
-              {o.paymentStatus === "paid" ? ORDER_STAGES[o.stageIndex] : o.paymentStatus === "pending" ? "Awaiting payment" : "Payment cancelled"}
+              {isDemoOrder(o) && "Demo · "}{o.paymentStatus === "paid" ? ORDER_STAGES[o.stageIndex] : o.paymentStatus === "pending" ? "Awaiting payment" : "Payment cancelled"}
             </span>
           </span>
         </Link>
